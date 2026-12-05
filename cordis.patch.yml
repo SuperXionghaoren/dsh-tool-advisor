@@ -1,0 +1,18 @@
+# dsh-tool-advisor bundle patch: 在 profile 根插入一行，让每个 preset 的 Agent 与子代理都能看到 `advisor`。
+# 行配置在「设置 → 插件 → tool-advisor」里改（provider / model / reasoningEffort / timeoutMs / maxOutputTokens / systemPrompt）。
+- insert:
+    - id: tool-advisor
+      name: 'dsh-tool-advisor'
+      config:
+        enabled: true
+        # 顾问模型：与主模型不同的更强模型。provider/model 必须成对；留空则调用返回 model_unavailable。
+        provider: ''
+        model: ''
+        # 顾问思考档（low / medium / high / xhigh / max，取顾问模型支持的）；留空用模型默认。
+        reasoningEffort: ''
+        # 单次调用上限（毫秒），与 MiniMax 一致默认 5 分钟。
+        timeoutMs: 300000
+        # 顾问输出上限；0 = 用模型默认。
+        maxOutputTokens: 0
+        # 覆盖顾问 system prompt；留空用内置（MiniMax 原文）。
+        systemPrompt: ''

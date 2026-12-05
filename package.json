@@ -1,0 +1,52 @@
+{
+  "name": "dsh-tool-advisor",
+  "version": "0.1.0",
+  "description": "MiniMax Code 顾问模式（Advisor）的 DeepSeek Harness 移植：零参数 `advisor` 工具，把当前对话交给一个更强的审阅模型，返回书面建议。Behavior mirrors MiniMax-AI/minimax-code (MIT).",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/advisor-prompt.js",
+    "lib/advisor-transcript.js",
+    "lib/advisor-budget.js",
+    "lib/advisor-outcomes.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "advisor",
+    "coding-agent"
+  ],
+  "engines": {
+    "dsh": ">=0.2.3-alpha.3 <0.3.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-llm": ">=0.2.3-0",
+    "@deepseek-ai/dsh-timeout": ">=0.2.3-0",
+    "@deepseek-ai/dsh-token-meter": ">=0.2.3-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.3-0",
+    "@deepseek-ai/schemastery": "*"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.3-alpha.3 <0.3.0-0",
+      "dshReleases": {
+        "0.2.3-alpha.3": "compatible"
+      }
+    }
+  }
+}
