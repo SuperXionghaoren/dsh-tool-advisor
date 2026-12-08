@@ -48,15 +48,17 @@ def check(path):
         i += 1
     if stack: raise SystemExit(f'{path}: unclosed {stack[-1]}')
     body = re.sub(r'/\*.*?\*/|//[^\n]*', '', src, flags=re.S)
-    for m in re.finditer(r'^\s*(?:export\s+)?(?:interface|type)\s+[A-Za-z]+\b[^=\n]*\{', body, re.M):
+    # TS 残留检查要在剥离字符串/正则后的文本上做，避免 CSS 字符串（如 '(hover: hover)'）误报。
+    body_nostr = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`", "''", body)
+    for m in re.finditer(r'^\s*(?:export\s+)?(?:interface|type)\s+[A-Za-z]+\b[^=\n]*\{', body_nostr, re.M):
         raise SystemExit(f'{path}: TS interface/type残留: {m.group(0).strip()[:60]}')
-    for m in re.finditer(r'function\s+[A-Za-z_]+\s*\([^)]*\)\s*:\s*[A-Za-z<\[\]| ]+\s*\{', body):
+    for m in re.finditer(r'function\s+[A-Za-z_]+\s*\([^)]*\)\s*:\s*[A-Za-z<\[\]| ]+\s*\{', body_nostr):
         raise SystemExit(f'{path}: 返回类型标注残留: {m.group(0)[:60]}')
-    for m in re.finditer(r'\b(const|let)\s+[A-Za-z_]+\s*:\s*[A-Za-z]', body):
+    for m in re.finditer(r'\b(const|let)\s+[A-Za-z_]+\s*:\s*[A-Za-z]', body_nostr):
         raise SystemExit(f'{path}: 变量类型标注残留: {m.group(0)[:60]}')
-    for m in re.finditer(r'\bas\s+(const|unknown|string|number|[A-Z][A-Za-z]*)\b', body):
+    for m in re.finditer(r'\bas\s+(const|unknown|string|number|[A-Z][A-Za-z]*)\b', body_nostr):
         raise SystemExit(f'{path}: TS as 断言残留: {m.group(0)[:60]}')
-    for m in re.finditer(r'\(\s*_?[A-Za-z]+\s*:\s*[A-Za-z]', body):
+    for m in re.finditer(r'\(\s*_?[A-Za-z]+\s*:\s*[A-Za-z]', body_nostr):
         raise SystemExit(f'{path}: 箭头参数类型标注残留: {m.group(0)[:60]}')
     # import 的具名导出必须真的在目标包的导出表里（core 包在 cores/*/node_modules/@deepseek-ai 下）。
     # 遇到 `export * from './x.js'` 递归合并被重导出文件的导出名，而不是放弃检查。
