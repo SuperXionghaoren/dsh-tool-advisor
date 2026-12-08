@@ -9,10 +9,14 @@
     ".": {
       "default": "./lib/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./client": {
+      "default": "./lib/client.js"
+    }
   },
   "files": [
     "lib/index.js",
+    "lib/client.js",
     "lib/advisor-prompt.js",
     "lib/advisor-transcript.js",
     "lib/advisor-budget.js",
@@ -36,7 +40,12 @@
     "@deepseek-ai/dsh-timeout": ">=0.2.3-0",
     "@deepseek-ai/dsh-token-meter": ">=0.2.3-0",
     "@deepseek-ai/dsh-tools": ">=0.2.3-0",
-    "@deepseek-ai/schemastery": "*"
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-client-ui-slots": "*",
+    "@deepseek-ai/dsh-client-ui-model-selection": "*",
+    "@deepseek-ai/dsh-api-settings-controller": "*",
+    "@deepseek-ai/dsh-api-remotes": "*",
+    "react": "*"
   },
   "dsh": {
     "bundle": {
@@ -47,6 +56,16 @@
       "dshReleases": {
         "0.2.3-alpha.3": "compatible"
       }
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-api-settings-controller",
+        "@deepseek-ai/dsh-api-remotes"
+      ],
+      "platform": "web"
     }
   }
 }

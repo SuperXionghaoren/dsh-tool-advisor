@@ -29,6 +29,20 @@ MiniMax Code「顾问模式（Advisor）」的 **DeepSeek Harness / DSHM 移植*
 - **单独计费**：请求带 `sessionId` + `purpose:'advisor'`，cost-meter 等记账插件自动归到本会话。
 - **顾问可见范围**：注册在 profile 根，所有 preset 的 Agent 与子代理都能看到。
 
+## 在输入框底部选顾问
+
+输入框底部工具栏（「完全权限」「模型」那一排）多出一个 **顾问 · <当前顾问>** 按钮：
+
+- 点开是浮层：**Off** + 各 provider 分组的模型列表（与主模型选择器同一份目录）。
+- 选一个模型 = 写回 `tool-advisor` 行的 Config（`enabled/provider/model`），Host 侧 `advisor` 工具立即按新模型工作。
+- 换模型时，原 `reasoningEffort` 只在新模型支持时保留，否则清空用模型默认（MiniMax 的 DROPPABLE_PARAMETER 语义）。
+- 配了目录里不存在的模型时，按钮上标「不可用」。
+
+走的是 DSH 的 `conversation.input.right` 插槽。**没有**放进模型菜单（`conversation.input.model.options`），原因：
+该槽是 list 类型，注册必须带 `id`；而本机启用的 `dsh-claude-style` 皮肤接管了它并用白名单
+`new Set(["agent-team"])` 只放行自己那一行，其它插件一律被过滤，`openPane` 也是空操作。
+`input.right` 不受该白名单影响，视觉上仍与模型选择并排。
+
 ## 安装（DSHM 端侧）
 
 ```bash
@@ -99,6 +113,7 @@ python3 tools/jscheck.py lib/*.js        # 零依赖 JS 语法体检
 
 ```
 lib/index.js             工具注册、执行流程、结局收敛
+lib/client.js            输入框底部的「顾问」按钮 + 浮层（客户端）
 lib/advisor-prompt.js    顾问 system prompt、工具描述、调用指导（MiniMax 原文）
 lib/advisor-transcript.js 转录序列化与预算裁剪（MiniMax 移植）
 lib/advisor-budget.js    输入上限公式 + token 估算
