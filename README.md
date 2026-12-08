@@ -43,6 +43,17 @@ MiniMax Code「顾问模式（Advisor）」的 **DeepSeek Harness / DSHM 移植*
 `new Set(["agent-team"])` 只放行自己那一行，其它插件一律被过滤，`openPane` 也是空操作。
 `input.right` 不受该白名单影响，视觉上仍与模型选择并排。
 
+## 两种审阅模式（与 MiniMax `advisor.mode` 对齐）
+
+| 模式 | 触发 | 适合 |
+| --- | --- | --- |
+| **Tool**（默认） | 给主模型 `advisor` 工具，**主模型自己决定**何时问（动手前/卡住/换方案/完成前） | 大多数任务；顾问只在关键节点介入，省 token |
+| **Proactive** | **不给工具**；每 `reviewEverySteps` 个 assistant 步骤，运行时主动把对话交给顾问，建议直接注入对话 | 长任务想持续盯防；代价是更频繁的顾问调用和 token 消耗 |
+
+在「顾问」浮层里切换：**审阅模式**区选 Tool / Proactive；Proactive 下用步进器调 **审阅间隔**（1–1000 步，默认 10，与 MiniMax `ADVISOR_REVIEW_DEFAULT_EVERY_STEPS` 一致）。两种模式下「顾问模型」「思考强度」的选择都有效。
+
+proactive 模式的建议以一条 user 消息注入对话（`[Proactive advisor review · 模型名]` 开头），主模型在下一次请求中看到并据此调整。
+
 ## 安装（DSHM 端侧）
 
 ```bash
@@ -60,6 +71,8 @@ pnpm add github:<you>/dsh-tool-advisor        # 走本机安装队列；装完�
 | `timeoutMs` | `300000` | 单次调用上限，与 MiniMax 一致 |
 | `maxOutputTokens` | `0` | 顾问输出上限；0 = 模型默认 |
 | `systemPrompt` | `''` | 覆盖顾问 system prompt；留空用内置（MiniMax 原文） |
+| `mode` | `'tool'` | `tool`（主模型决定何时问）或 `proactive`（每 N 步自动审阅） |
+| `reviewEverySteps` | `10` | proactive 模式的审阅间隔（assistant 步数） |
 
 主模型默认 `zai-coding-cn/glm-5.4` 时，顾问推荐配 `minimax-cn` / `MiniMax-M4`（本机已配好、400K 上下文），
 形成「GLM 干活、M4 把关」。
